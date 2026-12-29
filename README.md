@@ -4,4 +4,4 @@ A six-week community group study of prophecy, from exile to Revelation: weekly g
 
 https://joe-ray-sites.github.io/prophecy-community-group/
 
-These files are built. The scene on the loading screen uses [Three.js](https://threejs.org) (MIT). Fonts are Bellefair, Frank Ruhl Libre and Assistant (SIL Open Font License). Bible text is the Berean Standard Bible (public domain).
+These files are built. The mountain and the statue were drawn with [Three.js](https://threejs.org) and are shown as pictures. Fonts are Bellefair, Frank Ruhl Libre and Assistant (SIL Open Font License). Bible text is the Berean Standard Bible (public domain).

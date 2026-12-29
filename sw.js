@@ -1,7 +1,7 @@
 // Prophecy offline service worker. Holds the pages, the 3D scene, the fonts, the Bible passages and the transcripts, so everything
 // but the recordings and videos works with no signal after one visit. The version in CACHE is set by tools/build.py
 // from the files themselves. Every app on this address shares one origin: only ever delete "prophecy-" caches.
-const CACHE = 'prophecy-5ee1412af2';
+const CACHE = 'prophecy-bce0403f8e';
 const PRE = [
  "./",
  "index.html",
@@ -20,9 +20,10 @@ const PRE = [
  "assets/fonts/bellefair-latin.woff2?v=2a5c6d67",
  "assets/fonts/frank-hebrew.woff2?v=882f7b8c",
  "assets/fonts/frank-latin.woff2?v=45643b39",
- "assets/vision/three.module.min.js?v=2f3e4881",
- "assets/vision/vision.js?v=708fbd9b",
- "assets/vision/vision.webp?v=b0af8628"
+ "assets/vision/king-night.webp?v=6505afe3",
+ "assets/vision/king.webp?v=007e36bf",
+ "assets/vision/mountain-night.webp?v=202ff267",
+ "assets/vision/mountain.webp?v=cc32eafc"
 ];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('prophecy-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });

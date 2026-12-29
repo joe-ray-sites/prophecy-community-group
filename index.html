@@ -20,8 +20,6 @@
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/bellefair-latin.woff2?v=2a5c6d67" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/vision/vision.js?v=708fbd9b">
-<link rel="modulepreload" href="assets/vision/three.module.min.js?v=2f3e4881">
 <script>
 (function (r) {
   try { var p = JSON.parse(localStorage.getItem('prophecy_prefs') || '{}'); if (p.theme === 'night' || (p.theme !== 'day' && matchMedia('(prefers-color-scheme: dark)').matches)) r.classList.add('night'); var n = localStorage.getItem('prophecy_rail'); if (n === '1' || (n === null && innerWidth >= 1200 && innerWidth > innerHeight)) r.classList.add('rail-open'); if (p.scale) r.style.setProperty('--scale', p.scale); } catch (e) {}
@@ -44,7 +42,7 @@
   --disp: Bellefair, 'Cormorant Garamond', Georgia, serif; --read: 'Frank Ruhl Libre', Georgia, serif; --ui: Assistant, 'Avenir Next', system-ui, sans-serif;
   --opal: conic-gradient(from 210deg, #F6D9CF, #F3E3B8, #CFE8DD, #BFDDEA, #D6CFEA, #F0CFDC, #F6D9CF);
   --top-extra: 0px; --sat: calc(env(safe-area-inset-top, 0px) + var(--top-extra)); --top: calc(54px + var(--sat)); --side: 0px;
-  --nav-sab: env(safe-area-inset-bottom, 0px); --nav: calc(72px + var(--nav-sab)); --mini: 0px; --vpad: calc(var(--nav) + 34px + var(--mini)); --scale: 1; --drop: 4.5svh; color-scheme: light;
+  --nav-sab: env(safe-area-inset-bottom, 0px); --nav: calc(72px + var(--nav-sab)); --mini: 0px; --vpad: calc(var(--nav) + 34px + var(--mini)); --scale: 1; --drop: 4.5svh; --hero: calc(100svh - var(--nav) - 136px); --water: calc(76.9% + var(--drop)); color-scheme: light;
 }
 :root.night {
   --page: #0B1828; --pearl: #14263B; --tint: #1B3048; --ink: #E8EFF3; --soft: #A9BCC8; --line: #2B4058; --field: #7890A3;
@@ -95,12 +93,15 @@ svg.i { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-
 .dot { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--deep); color: var(--on-deep); } .dot svg { width: 21px; height: 21px; }
 .cap { color: var(--soft); font-size: .94rem; } .cap b { color: var(--ink); } .lead { color: var(--soft); font: 400 1.08rem/1.5 var(--read); max-width: 36em; }
 
-@media (max-aspect-ratio: 3/4) { :root { --drop: 7svh; } }
+@media (max-aspect-ratio: 3/4) { :root { --drop: 10svh; --water: calc(65% + var(--drop)); } }
 
 /* home: the mountain under an open sky */
-.hero { position: relative; height: calc(100svh - var(--nav) - 136px); min-height: 400px; max-height: 900px; margin-top: calc(-1 * var(--top)); background: linear-gradient(var(--sky1), var(--sky2) calc(38% + var(--drop)), var(--sky3) calc(62% + var(--drop)), var(--sea) calc(66% + var(--drop)), var(--page)); clip-path: inset(0); touch-action: pan-y; cursor: grab; } .hero > canvas, .hero > img { position: absolute; left: 0; top: var(--drop); pointer-events: none; width: 100%; height: 100%; display: block; } .hero > canvas, .hero > img, .splash-scene :is(canvas, img) { --m: linear-gradient(transparent, #000 9%, #000 78%, transparent 94%); -webkit-mask: var(--m); mask: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; } .hero > img { object-fit: cover; object-position: 50% 64%; }
+/* the mountain is sized so its peak (half its height above the water) always stands clear of the words */
+.scene { --n: clamp(3.6rem, min(19vw, 13vh), 7.4rem); --v: clamp(1.15rem, 2.9vh, 1.5rem); --t: max(7%, calc(var(--sat) + 22px)); --hi: max(150px, min(88%, calc((100vw - var(--side)) * 1.12), calc(2 * (var(--water) - var(--t) - .95 * var(--n) - 4.3 * var(--v) - 20px)))); position: relative; height: var(--hero); min-height: 400px; max-height: 900px; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2) calc(38% + var(--drop)), var(--sky3) calc(62% + var(--drop)), var(--sea) calc(66% + var(--drop)), var(--page)); }
+.scene img { position: absolute; left: 50%; max-width: none; width: auto; translate: -50% 0; } .mount { height: var(--hi); aspect-ratio: 2; top: calc(var(--water) - .769 * var(--hi)); } .king { height: 82%; aspect-ratio: 3/4; top: calc(var(--water) - .682 * 100%); }
+.hero { margin-top: calc(-1 * var(--top)); }
 .top { transition: background .3s; } .at-home:not(.scrolled) .top { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; } .mark-btn { transition: opacity .3s; } .at-home:not(.scrolled) .top .mark-btn { opacity: 0; pointer-events: none; }
-.hero-text { position: absolute; z-index: 1; left: 0; right: 0; top: max(8%, calc(var(--sat) + 30px)); text-align: center; pointer-events: none; } .hero-text h1, .splash h2 span { font-size: clamp(3.6rem, min(19vw, 13vh), 7.4rem); letter-spacing: -.02em; line-height: .95; } .hero-text p, .splash h2 small { font: 400 clamp(1.15rem, 3.2vh, 1.6rem)/1.2 var(--disp); margin: .35em 0 0; }
+.hero-text { position: absolute; z-index: 1; left: 0; right: 0; top: var(--t); text-align: center; pointer-events: none; } .name { font: 400 var(--n)/.95 var(--disp); letter-spacing: -.02em; } .hero-text p { font: 400 var(--v)/1.2 var(--disp); margin: .5em auto 0; max-width: 17em; text-wrap: balance; } .hero-text .ref { display: block; width: max-content; margin: .3em auto 0; padding: 4px 6px; font-size: .84em; pointer-events: auto; }
 .home > section { padding-top: 40px; } .home h2 { font-size: clamp(1.9rem, 7.6cqw, 2.6rem); } .home h2 + .lead { margin-top: .5em; } .carry .arts { margin-top: 6px; } .home > section:first-child { padding-top: 8px; }
 .dawn { list-style: none; margin: 22px 0 0; padding: 0; border-radius: 30px; overflow: hidden; } .dawn li { position: relative; background: linear-gradient(100deg, var(--s1), var(--s2) 62%, var(--s3) 130%); overflow: hidden; } .dawn li + li { margin-top: -1px; } .dawn a { position: relative; display: block; padding: 19px 92px 20px 24px; color: var(--si); text-decoration: none; } .dawn small { display: block; font-size: .92rem; } .dawn strong { display: block; font: 400 1.62rem/1.12 var(--disp); } .dawn a > span { display: block; margin-top: .2em; line-height: 1.35; } .dawn .orb { left: auto; right: 0; top: auto; bottom: 0; translate: 0 calc(92% - var(--up)); width: 84px; height: 84px; } .dawn a:focus-visible { outline-offset: -5px; outline-color: currentColor; border-radius: 30px; }
 .dawn .w1 { --up: 26px; } .dawn .w2 { --up: 42px; } .dawn .w3 { --up: 58px; } .dawn .w4 { --up: 74px; } .dawn .w5 { --up: 90px; } .dawn .w6 { --up: 104px; }
@@ -171,20 +172,21 @@ svg.i { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-
 .bar { position: relative; background: var(--pearl); border-radius: 30px 30px 0 0; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -14px 40px -20px rgb(var(--shade) / .45); } .bar-in { width: min(100% - 40px, 660px); margin: 0 auto; } .ctl { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; } .ctl > :last-child { justify-self: end; } .mid { display: flex; align-items: center; gap: 12px; } .mid button { width: 54px; height: 54px; display: grid; place-items: center; } .mid button svg { width: 34px; height: 34px; } .mid .pp { width: 68px; height: 68px; border-radius: 50%; } .mid .pp svg { width: 31px; height: 31px; } .ctl .tp { min-height: 44px; padding: 0 6px; font-weight: 600; } .say { min-height: 1.3em; margin: 2px 0 0; font-size: .94rem; text-align: center; } .say:empty { display: none; }
 dialog { border: 0; padding: 0; color: var(--ink); background: var(--page); width: min(100vw - 24px, 620px); max-width: 100vw; max-height: calc(100dvh - 2 * var(--sat) - 24px); border-radius: 28px; box-shadow: 0 40px 90px -20px rgb(0 10 20 / .6); } dialog[open] { display: flex; flex-direction: column; } dialog::backdrop { background: rgb(10 24 40 / .58); } .dl-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 4px 22px; } .dl-head h2 { font-size: 1.6rem; } .dl-head button { width: 48px; height: 48px; display: grid; place-items: center; } .dl-in { padding: 4px 22px 22px; overflow-y: auto; } #verse .long cite { display: none; } #video { width: min(100vw - 24px, 900px); }
 
-/* the loading screen: the same sky as Home, so the mountain can stay where it is while the page arrives */
-.splash { position: fixed; inset: 0; z-index: 90; display: none; overflow: hidden; cursor: pointer; background: linear-gradient(var(--sky1), var(--sky2) calc(38% + var(--drop)), var(--sky3) calc(62% + var(--drop)), var(--sea) calc(66% + var(--drop)), var(--page)); } html.splashing .splash { display: block; } html.splashing { overflow: hidden; } .splash.leave { opacity: 0; pointer-events: none; transition: opacity .8s ease; } .splash-scene { position: absolute; inset: var(--drop) 0 auto; height: 100%; } .splash-scene canvas { width: 100%; height: 100%; display: block; } .splash-scene img { display: none; width: 100%; height: 100%; object-fit: cover; object-position: 50% 64%; } .flat .splash-scene img { display: block; animation: lift 1.6s ease both; } @keyframes lift { from { opacity: 0; } }
-.splash h2 { position: absolute; left: 0; right: 0; top: max(8%, calc(var(--sat) + 30px)); text-align: center; } .splash h2 > * { display: block; opacity: 0; filter: blur(8px); } .splash.named h2 span, .splash.lined h2 small { opacity: 1; filter: none; transition: opacity 1.3s ease, filter 1.3s ease; }
-.arriving .hero { clip-path: none; } .home { position: relative; z-index: 1; } .arriving .hero-text { animation: arrive .8s ease both; } .arriving .home { animation: arrive .6s ease .4s both; } @keyframes arrive { from { opacity: 0; } } .arriving .top { animation: slide .7s cubic-bezier(.2, .8, .3, 1) .2s both; --from: 0 -110%; } .arriving .nav, .arriving #mini { animation: slide .7s cubic-bezier(.2, .8, .3, 1) .2s both; --from: 0 160%; } @keyframes slide { from { translate: var(--from); } }
+/* the loading screen: only opacity and small moves, so it stays smooth on any phone. The scene is Home's, in Home's place. */
+.splash { position: fixed; inset: 0 0 0 var(--side); z-index: 90; display: none; overflow: hidden; cursor: pointer; touch-action: none; background: var(--page); will-change: opacity; } html.splashing .splash { display: block; } html.splashing :is(.top, .nav) { -webkit-backdrop-filter: none; backdrop-filter: none; } .splash.leave { opacity: 0; pointer-events: none; transition: opacity .75s ease; }
+.splash :is(.king, .mount, .name, p) { opacity: 0; will-change: opacity, transform; } .splash.dawning .king { animation: king 2.3s linear both; } .splash.dawning .mount { animation: rise 1.7s cubic-bezier(.25, .6, .3, 1) 1.75s both; } .splash.dawning .name { animation: show 1.2s ease 2.5s both; } .splash.dawning p { animation: show 1.2s ease 3s both; } .splash.words :is(.name, p) { animation: show .9s ease both; }
+@keyframes king { 0% { opacity: 0; animation-timing-function: ease-out; } 32%, 58% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(3%); } to { opacity: 1; transform: none; } } @keyframes show { from { opacity: 0; } to { opacity: 1; } }
+.home { position: relative; z-index: 1; }
 
 /* tablets and computers: the footer stands up as a rail, narrow or wide ( [ ) */
 @media (min-width: 744px) and (min-height: 500px) {
   :root { --top: 0px; --nav: 0px; --rail: 96px; --side: 96px; --vpad: var(--mini); } html.rail-open { --rail: 248px; } .top, .menu { display: none; }
-  #view { margin-left: var(--side); min-height: 100dvh; transition: margin-left .26s cubic-bezier(.2, 0, 0, 1); } .hero { height: min(calc(100vh - 90px), 860px); margin-top: 0; }
+  #view { margin-left: var(--side); min-height: 100dvh; transition: margin-left .26s cubic-bezier(.2, 0, 0, 1); } :root { --hero: min(calc(100vh - 90px), 860px); } .hero { margin-top: 0; }
   .nav { top: 0; right: auto; width: var(--rail); height: auto; flex-direction: column; gap: 4px; padding: calc(var(--sat) + 14px) 12px 14px; overflow: hidden auto; scrollbar-width: none; background: linear-gradient(var(--sky1), var(--page) 46%, var(--page)); border-right: 1px solid var(--line); backdrop-filter: none; -webkit-backdrop-filter: none; transition: width .26s cubic-bezier(.2, 0, 0, 1); }
   .rail-head { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 18px; } .rail-brand { display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 14px; color: inherit; text-decoration: none; font: 400 1.5rem/1 var(--disp); } .rail-word { display: none; } .nav-tab { flex: none; min-height: 64px; border-radius: 20px; } .nav-tab[aria-current] { background: var(--tint); } .nav-tab[aria-current]:not(.nav-tab--feature)::before { display: none; } .nav-label { font-size: 14px; } .nav-tab--feature { min-height: 84px; } .nav-tab--feature .nav-icon { margin: 0; width: 48px; height: 48px; padding: 12px; box-shadow: 0 6px 16px -6px rgb(var(--shade) / .5); }
   .rail-foot { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 12px; } .rail-util { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 22px; color: var(--soft); font-size: 15px; text-align: left; text-decoration: none; } .rail-util .g { width: 22px; height: 22px; } .rail-label { display: none; flex: 1; min-width: 0; white-space: nowrap; }
   html.rail-open .rail-head { flex-direction: row; } html.rail-open .rail-word { display: block; } html.rail-open .nav-tab { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 52px; padding: 0 20px; } html.rail-open .nav-tab--feature { min-height: 62px; padding-left: 8px; } html.rail-open .nav-label { font-size: 16px; } html.rail-open .rail-util { justify-content: flex-start; padding: 0 20px; } html.rail-open .rail-label { display: block; } html.rail-open :is(.rail-word, .nav-label, .rail-label) { animation: label .3s ease both; } @keyframes label { 0%, 40% { opacity: 0; } }
-  .mini { left: calc(var(--side) + 16px); right: auto; width: min(520px, calc(100% - var(--side) - 32px)); bottom: 16px; } .arriving .nav { --from: -110% 0; } .strip a { min-height: 56px; }
+  .mini { left: calc(var(--side) + 16px); right: auto; width: min(520px, calc(100% - var(--side) - 32px)); bottom: 16px; } .strip a { min-height: 56px; }
 }
 @media (min-width: 744px) and (min-height: 500px) and (hover: hover) { .nav-tab:hover, .rail-util:hover { color: var(--ink); background: var(--tint); } }
 @media (min-width: 744px) and (min-height: 500px) and (max-width: 1023.98px) { html.rail-open .scrim { display: block; position: fixed; inset: 0; z-index: 29; background: rgb(0 10 20 / .42); } }
@@ -193,14 +195,13 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--page); widt
 
 @container page (min-width: 860px) {
   .wrap { width: min(100% - 96px, 1060px); } .wrap.read { width: min(100% - 96px, 680px); } .sky { padding: 26px 0 150px; } .sky .sky-in { padding-top: 6px; } .strip i { display: inline; } .strip b { display: none; } .land { height: auto; }
-  .hero > canvas { --m: linear-gradient(transparent, #000 9%, #000 78%, transparent 94%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
   .cols { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; } .week .gos { margin-top: 14px; } .side { padding-top: 6px; } .kin > div { padding: 14px 20px; } .pairs { grid-template-columns: 1fr 1fr; gap: 28px; } .fig { padding: 26px 28px; }
   .dawn { display: grid; grid-template-columns: repeat(6, 1fr); } .dawn li { background: linear-gradient(var(--s1), var(--s2) 62%, var(--s3) 120%); } .dawn a { padding: 24px 14px 150px 20px; height: 100%; } .dawn strong { font-size: 1.5rem; margin-top: .3em; } .dawn a > span { margin-top: .5em; font-size: .96rem; } .dawn .orb { right: 50%; translate: 50% calc(60% - var(--up)); } .how { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; } .how h2 { grid-column: 1 / 3; } .home > section { padding-top: 64px; } .cmp p { display: inline-block; width: calc(50% - 16px); vertical-align: top; } .cmp p + p { margin-left: 28px; }
   .lgrid { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(0, 7fr); column-gap: 44px; align-items: start; } .lgrid .plain, .shelf { grid-column: 1 / 3; } .shelf { margin: 10px -6px 14px; padding: 6px; } .shelf button { flex: 1 0 134px; } .lp { top: 20px; padding: 18px 22px; } .tracks { margin: 0 0 40px; } .cover { display: block; aspect-ratio: 16/10; margin-bottom: 14px; border-radius: 18px; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2) 38%, var(--sky3) 62%, var(--sea) 66%, var(--page)); } .cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; display: block; }
 }
 @container page (max-width: 859.98px) { .cols .side .listen { order: -1; } .side { margin-top: 34px; } .cols:has(.side) > div:first-child { padding-top: 6px; } }
 @container page (min-width: 860px) and (max-width: 1000px) { .cmp p { width: 100%; margin-left: 0 !important; } .dawn { grid-template-columns: repeat(3, 1fr); } .dawn a { padding-bottom: 120px; } }
-@media (max-height: 700px) { .cover { display: none !important; } } @media (max-height: 499px) { .lp, .strip { position: static; } .hero-text h1, .splash h2 span { font-size: 3.2rem; } }
+@media (max-height: 700px) { .cover { display: none !important; } } @media (max-height: 499px) { .lp, .strip { position: static; } .scene { --n: 3.2rem; } }
 @media (max-width: 360px) { .fig { margin-inline: -14px; padding-inline: 6px; } .mid, .lp-ctl { gap: 0; } .nav-label { font-size: 12px; } .strip a { font-size: .84rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
 @media print { .top, .menu, .nav, .mini, .player, .strip, .turn { display: none !important; } #view { margin: 0; } }
@@ -238,10 +239,14 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--page); widt
 <symbol id="n-video" viewBox="0 0 24 24"><path d="M4 5h16c1.100 0 2 .900 2 2v10c0 1.100-.900 2-2 2H4c-1.100 0-2-.900-2-2V7c0-1.100.900-2 2-2zm6 3.500v7l6-3.500-6-3.500z"/></symbol>
 </svg>
 
-<div class="splash" id="splash" role="img" aria-label="Prophecy. Until the day dawns. A great statue falls, and a mountain is left standing. Tap to skip.">
-  <div class="splash-scene" id="splashScene"><img alt="" id="splashFlat"></div>
-  <h2 aria-hidden="true"><span>Prophecy</span><small>Until the day dawns</small></h2>
+<div class="splash" id="splash" role="img" aria-label="Prophecy. “A lamp shining in a dark place, until the day dawns”, 2 Peter 1:19. A great statue fades and a mountain is left standing. Tap to skip.">
+  <div class="scene">
+    <img class="king" alt="" decoding="async" data-day="assets/vision/king.webp?v=007e36bf" data-night="assets/vision/king-night.webp?v=6505afe3">
+    <img class="mount" alt="" decoding="async" data-day="assets/vision/mountain.webp?v=cc32eafc" data-night="assets/vision/mountain-night.webp?v=202ff267">
+    <div class="hero-text" aria-hidden="true"><div class="name">Prophecy</div><p>“a lamp shining in a dark place, until the day dawns”<span class="ref">2 Peter 1:19</span></p></div>
+  </div>
 </div>
+<script>document.querySelectorAll('#splash img').forEach(function (i) { i.src = i.dataset[document.documentElement.classList.contains('night') ? 'night' : 'day']; });</script>
 
 <header class="top">
   <a class="mark-btn" href="#/" aria-label="Prophecy, home"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg>Prophecy</a>
@@ -760,9 +765,9 @@ const solo = () => matchMedia('(display-mode: standalone)').matches || navigator
 const PAGES = {
   home() {
     const wk = load('week', 0), k = P.id && now() - base() > 20 ? topicAt(now()) : null, nx = wk && WK[wk], left = nx && nx.readings.findIndex((r, i) => !done[wk + '-' + i]);
-    return ['', '<div class="hero" id="hero"><div class="hero-text"><h1 tabindex="-1">Prophecy</h1><p>Until the day dawns</p></div></div><div class="wrap home">' +
+    return ['', '<div class="hero scene" id="hero">' + pic('mountain', 'mount') + '<div class="hero-text"><h1 class="name" tabindex="-1">Prophecy</h1><p>“a lamp shining in a dark place, until the day dawns”' + refs('2 Peter 1:19') + '</p></div></div><div class="wrap home">' +
       (k || nx ? '<section class="carry"><h2>Carry on</h2>' + links([...(nx ? [['#/week/' + wk, 'Week ' + wk + ', ' + nx.t, left >= 0 ? 'Next reading: ' + nx.readings[left].t : 'All readings done']] : []), ...(k ? [['#/listen', k.title, place(k)]] : [])]) + '</section>' : '') +
-      '<section><h2>Six weeks, from dark to daylight</h2><p class="lead">We have the prophetic word, Peter says, and we should hold on to it like a lamp in a dark place until the day dawns. 2 Peter 1:19</p>'.replace('2 Peter 1:19', refs('2 Peter 1:19')) + '<ol class="dawn">' + WEEKS.map((w) => '<li class="w' + w.n + '"><a href="#/week/' + w.n + '"><i class="orb"></i><small>Week ' + w.n + '</small><strong>' + esc(w.t) + '</strong><span>' + esc(w.s) + '</span></a></li>').join('') + '</ol></section>' +
+      '<section><h2>Six weeks, from dark to daylight</h2><p class="lead">Peter called the words of the prophets a lamp to keep looking at while it is still dark. Each week here, the sky gets a little lighter.</p><ol class="dawn">' + WEEKS.map((w) => '<li class="w' + w.n + '"><a href="#/week/' + w.n + '"><i class="orb"></i><small>Week ' + w.n + '</small><strong>' + esc(w.t) + '</strong><span>' + esc(w.s) + '</span></a></li>').join('') + '</ol></section>' +
       '<section class="how"><h2>How to use this app</h2>' + [['study', 'week/' + (wk || 1), 'Study', 'Open a week. Everything for it is in one place: the verse, the video, the guide and the questions for your group.'], ['quiet', 'quiet/' + (wk || 1), 'Quiet time', 'A short reading for each day, with one thing to look for and room to write.'], ['listen', 'listen', 'Listen', 'Three evenings with Garland Autry on Daniel and Revelation. Read along as he speaks.'], ['library', 'library', 'Library', 'Go deeper on any topic with scholars who believe God created the world.']].map((c) => '<a href="#/' + c[1] + '"><svg class="g" aria-hidden="true"><use href="#n-' + c[0] + '"/></svg><span><strong>' + c[2] + '</strong><span>' + c[3] + '</span></span></a>').join('') + '</section>' +
       (solo() ? '' : '<p class="get"><a class="btn line" href="#/more/install">Add to your phone</a></p>') + '</div>', 'home'];
   },
@@ -802,7 +807,7 @@ const PAGES = {
     lpPart = null; if (p === 'all' || TK[p]) shelf = p; else if (P.id && shelf !== 'all') shelf = P.id;
     const tile = (id, t, m, n) => '<button class="w' + n + '" data-act="shelf" data-v="' + id + '" aria-pressed="' + (id === shelf) + '"><strong>' + esc(t) + '</strong><small>' + m + '</small></button>';
     return ['Listen', '<div class="wrap lgrid"><header class="plain"><h1 tabindex="-1">Listen</h1><p>Garland Autry on Daniel and Revelation, recorded with our group in 2021.</p></header><div class="shelf" role="group" aria-label="Choose what to play">' + tile('all', 'All three', long(DUR), 1) + TALKS.map((k, i) => tile(k.id, k.title, long(len(k.id)), [3, 5, 6][i])).join('') + '</div>' +
-      '<section class="lp" aria-label="Player"><div class="cover" aria-hidden="true"><img src="assets/vision/vision.webp?v=b0af8628" alt=""></div><div class="lp-top"><span id="lpN"></span><button class="read-btn" data-act="words" id="lpR">Read along</button><div data-speed></div></div><h2 id="lpT" aria-live="polite"></h2><div class="lp-ctl"><button data-act="hop" data-v="-1" aria-label="Previous chapter"><svg class="i f"><use href="#prev"/></svg></button><button data-act="by" data-v="-15" aria-label="Back 15 seconds"><svg class="i"><use href="#b15"/></svg></button><button class="pp" data-act="begin" data-pp aria-label="Play"><svg class="i f"><use href="#play"/></svg></button><button data-act="by" data-v="15" aria-label="Forward 15 seconds"><svg class="i"><use href="#f15"/></svg></button><button data-act="hop" data-v="1" aria-label="Next chapter"><svg class="i f"><use href="#next"/></svg></button></div>' + seekHTML('') + '<p class="say" role="status">' + $('#say').innerHTML + '</p></section>' +
+      '<section class="lp" aria-label="Player"><div class="cover" aria-hidden="true">' + pic('mountain') + '</div><div class="lp-top"><span id="lpN"></span><button class="read-btn" data-act="words" id="lpR">Read along</button><div data-speed></div></div><h2 id="lpT" aria-live="polite"></h2><div class="lp-ctl"><button data-act="hop" data-v="-1" aria-label="Previous chapter"><svg class="i f"><use href="#prev"/></svg></button><button data-act="by" data-v="-15" aria-label="Back 15 seconds"><svg class="i"><use href="#b15"/></svg></button><button class="pp" data-act="begin" data-pp aria-label="Play"><svg class="i f"><use href="#play"/></svg></button><button data-act="by" data-v="15" aria-label="Forward 15 seconds"><svg class="i"><use href="#f15"/></svg></button><button data-act="hop" data-v="1" aria-label="Next chapter"><svg class="i f"><use href="#next"/></svg></button></div>' + seekHTML('') + '<p class="say" role="status">' + $('#say').innerHTML + '</p></section>' +
       '<section class="tracks" id="tracks">' + tracksHTML() + '</section></div>', 'listen'];
   },
   c(id) {
@@ -865,10 +870,10 @@ function go(same) {
   const h = location.hash.replace(/^#\/?/, ''), [a, b, c] = h.split('/'), f = (PAGES[a || 'home'] || PAGES.home)(b, c);
   if (isOpen) closePlayer(); $$('dialog[open]').forEach((d) => d.close());
   if (here !== null && !same) spots[here] = scrollY; const y = same ? scrollY : link ? 0 : spots[h] || 0; here = h; link = false;
-  const v = $('#view'); if (vis && v.contains(vis.canvas)) vis.canvas.remove(); v.innerHTML = f[1]; document.title = f[0] ? f[0] + ' | Prophecy' : 'Prophecy'; $$('.nav [data-nav]').forEach((n) => { if (n.dataset.nav === f[2]) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
+  const v = $('#view'); v.innerHTML = f[1]; document.title = f[0] ? f[0] + ' | Prophecy' : 'Prophecy'; $$('.nav [data-nav]').forEach((n) => { if (n.dataset.nav === f[2]) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
   root.classList.toggle('at-home', !a || !PAGES[a]); fill(v); $$('textarea', v).forEach(grow); $$('#view [data-speed]').forEach(speedMake); paint(true); icons(); scrollTo(0, y); const on = $('.shelf [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 20;
   menu(false); if (railOver()) rail(false); const at = !same && ((a === 'more' && b && $('#' + b)) || (a === 'scholars' && b && $('#p-' + b))); if (at) at.scrollIntoView();
-  if (same !== true && same !== 'first') { const t = $('#view h1'); if (t) t.focus({ preventScroll: true }); } visHome();
+  if (same !== true && same !== 'first') { const t = $('#view h1'); if (t) t.focus({ preventScroll: true }); }
 }
 addEventListener('hashchange', () => go());
 history.scrollRestoration = 'manual';
@@ -903,43 +908,38 @@ document.addEventListener('input', (e) => { const k = e.target.dataset.note; if 
   if (e.target.id !== 'find') return; const q = e.target.value.trim().toLowerCase(), has = (o) => JSON.stringify(o).toLowerCase().includes(q), on = q.length > 1;
   const A = on ? ARTICLES.filter((a) => has(a) || a.w.some((w) => has(PEOPLE[w[0]].n))) : [], C = on ? TP.filter((t) => has(t.title) || has(CH[t.id])) : [], V = on ? Object.keys(VID).filter((v) => has(VID[v])) : [], n = A.length + C.length + V.length; $('#lib').hidden = on;
   $('#found').innerHTML = !on ? '' : '<p class="cap" role="status">' + (n ? count(n, 'result') : 'Nothing found. Try a shorter word, or a name such as “Antiochus”.') + '</p>' + (A.length ? '<h2>Readings</h2>' + artLinks(A.map((a) => a.id)) : '') + (C.length ? '<h2>In Garland’s talks</h2>' + links(C.map((t) => ['#/c/' + t.id, t.title, CH[t.id].s])) : '') + (V.length ? '<h2>Videos</h2>' + vidRows(V) : ''); });
-function prefs() { const p = load('prefs', {}), n = p.theme === 'night' || (p.theme !== 'day' && matchMedia('(prefers-color-scheme: dark)').matches); root.classList.toggle('night', n); root.style.setProperty('--scale', p.scale || 1); $('meta[name=theme-color]').content = n ? '#0A1626' : '#CFE1E6'; $$('[data-act=night]').forEach((b) => { b.setAttribute('aria-pressed', n); b.lastElementChild.textContent = b.title = n ? 'Night mode: on' : 'Night mode'; }); if (vis) vis.night(n); }
+const isNight = () => root.classList.contains('night');
+const pic = (n, c) => '<img ' + (c ? 'class="' + c + '" ' : '') + 'alt="" decoding="sync" src="' + PICS[n][+isNight()] + '" data-day="' + PICS[n][0] + '" data-night="' + PICS[n][1] + '">', PICS = { mountain: ['assets/vision/mountain.webp?v=cc32eafc', 'assets/vision/mountain-night.webp?v=202ff267'] };
+function pics() { $$('img[data-day]').forEach((i) => { const u = i.dataset[isNight() ? 'night' : 'day']; if (i.getAttribute('src') !== u) i.src = u; }); }
+function prefs() { const p = load('prefs', {}), n = p.theme === 'night' || (p.theme !== 'day' && matchMedia('(prefers-color-scheme: dark)').matches); root.classList.toggle('night', n); root.style.setProperty('--scale', p.scale || 1); $('meta[name=theme-color]').content = n ? '#0A1626' : '#CFE1E6'; $$('[data-act=night]').forEach((b) => { b.setAttribute('aria-pressed', n); b.lastElementChild.textContent = b.title = n ? 'Night mode: on' : 'Night mode'; }); pics(); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => prefs());
 addEventListener('pagehide', () => { keep(); keepNotes(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); keepNotes(); } else if (isOpen) { sync(true); loop(); } });
 
-/* ── the vision: Daniel's statue on the loading screen, and the mountain that is left standing on Home ── */
-let vis = null, dead = false, splashing = false, hidAt = 0, NAME_AT = 5.7;
-const visLoad = import('./assets/vision/vision.js?v=708fbd9b').then((m) => { NAME_AT = m.T_NAME; vis = m.createVision({ still: calm(), night: root.classList.contains('night') }); vis.canvas.setAttribute('aria-hidden', 'true'); vis.canvas.addEventListener('webglcontextlost', () => { dead = true; visHome(); }); return vis; });
-visLoad.catch(() => { dead = true; visHome(); });
-function visHome(from) {
-  const el = $('#hero'); if (!el || splashing) return;
-  if (dead) { $$('canvas', el).forEach((c) => c.remove()); if (!$('img', el)) el.insertAdjacentHTML('afterbegin', '<img src="assets/vision/vision.webp?v=b0af8628" alt="">'); return; }
-  if (!vis) return; vis.onframe = null; vis.rest(el);
-  // The mountain stands on Home where the loading screen had it, then settles into place. These sums mirror place() in vision.js.
-  if (from) { const f = (w, h) => { const v = Math.max(3.05, Math.min(5.4, 2.75 * h / w)); return [h / v, h * (0.5 + (0.82 - 0.2 * Math.min(1, Math.max(0, (v - 3) / 2.2))) / v)]; }, r = el.getBoundingClientRect(), [k0, y0] = f(innerWidth, innerHeight), [k1, y1] = f(r.width, r.height);
-    vis.canvas.style.transformOrigin = '50% ' + y1 + 'px'; vis.canvas.animate([{ transform: 'translate(' + (innerWidth / 2 - r.left - r.width / 2) + 'px,' + (y0 - r.top - y1) + 'px) scale(' + k0 / k1 + ')' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.45, 0, .2, 1)' }); }
-  let down = 0; el.onpointerdown = (e) => { down = e.clientX; el.setPointerCapture(e.pointerId); }; el.onpointermove = (e) => { if (down) { vis.turnBy((e.clientX - down) * 0.003); down = e.clientX; } }; el.onpointerup = el.onpointercancel = () => { down = 0; vis.letGo(); };
-}
-/* It plays each time the app is opened, and again when it is brought back after half an hour away, but never
-   over a recording. A tap skips it. If the 3D scene is not ready in 3 seconds, or cannot run, a still picture stands in. */
+/* ── the loading screen: Daniel's statue fades, and the mountain that is left standing is the one on Home ──
+   It must never stutter, so it is only pictures that fade: opacity and small moves, which the graphics chip does by itself
+   while the page is still busy. Its scene is laid out exactly as Home's, so when the cover fades nothing moves.
+   It plays each time the app is opened, and again after half an hour away, but never over a recording. A tap skips it. */
+let splashing = false, hidAt = 0;
 function splash() {
   if (splashing) return; splashing = true; const s = $('#splash'), tm = []; let over = false, begun = false; const later = (f, ms) => tm.push(setTimeout(f, ms));
-  s.className = 'splash'; root.classList.remove('arriving'); root.classList.add('splashing'); $$('.top,.nav,#view').forEach((n) => { n.inert = true; });
-  const end = () => { if (over) return; over = true; tm.forEach(clearTimeout); splashing = false; $$('.top,.nav,#view').forEach((n) => { n.inert = false; });
-    const h = $('#hero'), r = h && h.getBoundingClientRect(), on = vis && !dead && r && r.bottom > 80 && scrollY < 40 && s.contains(vis.canvas), from = on && !calm(); if (vis) vis.finish();
-    root.classList.add('arriving'); s.classList.add('leave'); visHome(from); prefs();
-    setTimeout(() => { if (!splashing) { root.classList.remove('splashing', 'arriving'); s.className = 'splash'; } }, calm() ? 0 : 950); };
-  const flat = () => { if (begun || over) return; begun = true; $('#splashFlat').src = 'assets/vision/vision.webp?v=b0af8628'; s.classList.add('flat'); later(() => { name(); leave(); }, calm() ? 0 : 900); };
-  let told = 0; const name = () => { if (told) return; told = Date.now(); s.classList.add('named'); later(() => s.classList.add('lined'), calm() ? 0 : 1000); };
-  const leave = () => later(end, calm() ? 1600 : Math.max(900, told + 3000 - Date.now()));
-  s.onclick = end; visLoad.then(() => { if (begun || over) return; if (dead) return flat(); begun = true; vis.onframe = (t) => { if (t > NAME_AT) name(); }; vis.play($('#splashScene'), () => { name(); leave(); }); later(end, 14000); }).catch((e) => { console.error(e); if (begun) end(); else flat(); }); later(flat, 3000);
+  s.className = 'splash'; root.classList.add('splashing'); $$('.top,.nav,#view').forEach((n) => { n.inert = true; });
+  const end = () => { if (over) return; over = true; tm.forEach(clearTimeout); splashing = false; $$('.top,.nav,#view').forEach((n) => { n.inert = false; }); s.classList.add('leave');
+    setTimeout(() => { if (!splashing) { root.classList.remove('splashing'); s.className = 'splash'; settle(); } }, calm() ? 0 : 800); };
+  const begin = (how, ms) => { if (begun || over) return; begun = true; requestAnimationFrame(() => requestAnimationFrame(() => { s.classList.add(how); later(end, ms); })); };
+  s.onclick = end; const hero = $('#hero img');
+  Promise.all([...$$('img', s), ...(hero ? [hero] : [])].map((i) => i.decode()).concat(document.fonts.load('60px Bellefair'))).then(() => begin('dawning', calm() ? 1600 : 5000), () => begin('words', 2200));
+  later(() => { if (begun || over) return; begin('words', 2200); if (hero && !hero.complete) { hero.style.opacity = 0; hero.onload = () => { hero.style.transition = 'opacity .8s'; hero.style.opacity = 1; }; } }, 3000);      // a slow connection: the name alone, and the mountain when it comes
+}
+$('#splash').addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+let settled = false; function settle() {                            // heavier work waits until the loading screen has gone
+  if (settled) return; settled = true; bible().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 addEventListener('keydown', (e) => { if (splashing && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); $('#splash').click(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > 18e5 && !playing() && !isOpen) splash(); });
 
 $('.bar [data-seek]').outerHTML = seekHTML(''); $$('.bar [data-speed]').forEach(speedMake);
-prefs(); go('first'); splash(); setTimeout(() => bible().catch(() => {}), 1500);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+prefs(); go('first'); splash();
 
 </script>
 </body>
