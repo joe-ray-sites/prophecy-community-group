@@ -1,7 +1,7 @@
 // Prophecy offline service worker. Holds the pages, the 3D scene, the fonts, the Bible passages and the transcripts, so everything
 // but the recordings and videos works with no signal after one visit. The version in CACHE is set by tools/build.py
 // from the files themselves. Every app on this address shares one origin: only ever delete "prophecy-" caches.
-const CACHE = 'prophecy-6612c6a384';
+const CACHE = 'prophecy-b516e06a06';
 const PRE = [
  "./",
  "index.html",
